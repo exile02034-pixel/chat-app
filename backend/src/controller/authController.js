@@ -3,6 +3,7 @@ import { generateToken } from "../helper/generateToken.js";
 import { loginLimiter } from "../middleware/loginLimiterMiddleware.js";
 import redisClient from "../config/redisConfig.js";
 import User from "../model/userModel.js";
+import { emailQueue } from "../../jobs/queue/emailQueue.js";
 export const signUp = async(req, res)=>{
     try{
         const {name, username, password} = req.body
@@ -13,6 +14,21 @@ export const signUp = async(req, res)=>{
             password
         }
         const result = await signUpService(userData)
+        await emailQueue.add(
+            "sendWelcomeEmail",
+            {
+                to: username, 
+                subject: "Welcome",
+                text: "Thanks for using our app",
+            },
+            {
+                attempts: 3,
+                backoff: {
+                type: "exponential",
+                delay: 2000,
+                },
+            }
+            );
         return res.status(201).json(result)
     }catch(err){
         return res.status(400).json({
@@ -113,7 +129,7 @@ export const getMe = async(req, res)=>{
 
         const user = await User.findById(userId).select("-password")
 
-        await redisClient.setEx(cachedKey, 3600, JSON.stringify(user))
+        await redisClient.set(cachedKey, JSON.stringify(user), 'EX', 3600)
 
         return res.status(200).json({
           success:true,

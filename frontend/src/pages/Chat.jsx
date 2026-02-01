@@ -27,7 +27,8 @@ function Chat() {
   }, [user]);
 
   useEffect(() => {
-  if (!user?._id) return;
+    if (loading || !user?._id) return;
+
  
   socketRef.current = io("http://localhost:8000", {
     withCredentials: true,
@@ -61,7 +62,6 @@ function Chat() {
     <div className="flex h-screen bg-gray-50 overflow-hidden">
       <aside className="w-64 flex-shrink-0 bg-white shadow-sm z-10 flex flex-col">
         <div className="p-4 border-b border-gray-100">
-          <button onClick={()=>navigate('/profile')}>Upload Profile</button>
           <h2 className="text-xl font-bold text-gray-800">Users</h2>
         </div>
         <div className="flex-1 overflow-y-auto">
@@ -76,8 +76,15 @@ function Chat() {
         </div>
       </aside>
       <main className="flex-1 flex flex-col min-w-0 bg-white">
-        <header className="h-16 border-b border-gray-200 flex items-center px-6">
+        <header className="h-16 border-b border-gray-200 flex items-center justify-between px-6">
           <h2 className="text-lg font-bold text-gray-800">Chat Room</h2>
+
+          <button
+            onClick={() => navigate('/profile')}
+            className="text-sm bg-blue-600 text-white px-4 py-1.5 rounded-lg hover:bg-blue-700"
+          >
+            Edit Profile
+          </button>
         </header>
         <MessageWindows selectedUser={selectedUser} socket={socketRef.current} />
       </main>

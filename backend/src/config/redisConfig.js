@@ -1,12 +1,11 @@
-import {createClient} from 'redis'
+import Redis from 'ioredis';
 
-const redisClient = createClient({
-    url:'redis://localhost:6379',
+const redisClient = new Redis('redis://localhost:6379', {
+    maxRetriesPerRequest: null, 
 });
 
-redisClient.on('error',(err)=>{
-    console.log("Redis error", err.message)
-})
+redisClient.on('error', (err) => {
+    console.error("Redis error", err.message);
+});
 
-await redisClient.connect();
 export default redisClient;
