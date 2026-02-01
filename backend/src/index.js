@@ -32,6 +32,8 @@ initSocket(server)
 
 server.listen(PORT, ()=>{
     connectDatabase();
+
     console.log(`Server is running on http://localhost:${PORT}`)
 })
+
 

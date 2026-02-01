@@ -16,7 +16,7 @@ export const loginLimiter = async (username)=>{
     if(attempts){
         await redisClient.incr(key)
     }else{
-        await redisClient.setEx(key, LOGIN_REFRESH,'1')
+        await redisClient.set(key, '1' ,'EX', LOGIN_REFRESH)
     }
     return{
         allowed:true,

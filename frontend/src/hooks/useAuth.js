@@ -1,7 +1,7 @@
 import axios from "axios";
 
 export const useAuth = () =>{
-    const signIn = async (data)=>{
+  const signIn = async (data)=>{
         try{
             const {username, password} = data
 
@@ -11,8 +11,22 @@ export const useAuth = () =>{
 
         }catch (error) {
         throw new Error(error.response.data.error);
-    }
-  }
+            }
+          }
+    
+  const signUp = async(data)=>{
+       try{
+            const {name, username, password} = data
+
+            const result = await axios.post(`/api/v1/auth/sign-up`,{name,username,password})
+
+           return result.data
+
+        }catch (error) {
+        throw new Error(error.response.data.error);
+            }
+          }
+   
   
    const getAllUsers = async()=>{
         try{
@@ -58,5 +72,5 @@ export const useAuth = () =>{
        }
     }
     }
-  return {signIn, getAllUsers, getMe, uploadProfile}
+  return {signIn, getAllUsers, getMe, uploadProfile, signUp}
 }

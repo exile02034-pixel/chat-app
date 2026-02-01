@@ -8,27 +8,27 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true); 
   const { getMe } = useAuth();
 
+  const [hasAttemptedLogin, setHasAttemptedLogin] = useState(false);
+
   const handleGetMe = async () => {
     try {
       const result = await getMe();
-        console.log(result)
-      if (result && result.success) {
-        setUser(result.user);
-      } else {
-        setUser(null);
-      }
+      if (result?.success) setUser(result.user);
+      else setUser(null);
     } catch (err) {
-      console.error(err);
+      console.error('Unauthorized user'); 
       setUser(null);
     } finally {
-      setLoading(false); 
+      setLoading(false);
+      setHasAttemptedLogin(true);
     }
   };
 
-  useEffect(() => {
+useEffect(() => {
+  if (!hasAttemptedLogin) {
     handleGetMe();
-  }, []);
-
+  }
+}, [hasAttemptedLogin]);
   return (
     <AuthContext.Provider value={{ user, loading, handleGetMe }}>
       {children}

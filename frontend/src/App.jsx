@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from './hooks/useAuth'
+import { useUser } from './context/useUserContext'
 function App() {
   const navigate = useNavigate()
   const {signIn} = useAuth();
+  const { handleGetMe } = useUser();
   const [data, setData] = useState({
     username: '',
     password: ''
@@ -14,6 +16,7 @@ function App() {
        const result = await signIn(data)
        if(result){
         if(result.success === true){
+          await handleGetMe();
           alert("Login Successful")
           navigate("/chat")
         }

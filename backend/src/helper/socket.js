@@ -16,13 +16,13 @@ export const initSocket = (server) => {
     const {userId} = socket.handshake.query
     const key = `online:${userId}`
 
-    await redisClient.set(key, 'true', {EX:60})
+    await redisClient.set(key, 'true', 'EX', 60)
     await User.findByIdAndUpdate(userId,{isOnline:true})
 
     io.emit('update-online-users', await getOnlineUserIds())
 
     socket.on('heartbeat', async()=>{
-      await redisClient.set(key, 'true', {EX:60})
+    await redisClient.set(key, 'true', 'EX', 60)
     })
   
     socket.on("joinRoom", (convoId) => {
